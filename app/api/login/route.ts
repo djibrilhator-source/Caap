@@ -8,10 +8,10 @@ export async function POST(req:Request) {
     await ensureSchema();
     const body = await req.json();
     const identifier = String(body?.identifier || body?.email || "").trim();
-    const normalizedPhone = identifier.replace(/[\\s().-]/g, "");
-    const rows = await sql`SELECT id,username,email,phone,password_hash FROM caap_users
-      WHERE lower(coalesce(email,'')) = ${identifier.toLowerCase()} OR phone = ${normalizedPhone}
-      LIMIT 1`;
+    const normalizedPhone = identifier.replace(/[\s().-]/g, "");
+    const rows = await sql\`SELECT id,username,email,phone,password_hash FROM caap_users
+      WHERE lower(coalesce(email,'')) = \${identifier.toLowerCase()} OR phone = \${normalizedPhone}
+      LIMIT 1\`;
     if (!rows.length || !await bcrypt.compare(String(body?.password || ""),String(rows[0].password_hash))) {
       return NextResponse.json({error:"Adresse Gmail/numéro ou mot de passe incorrect."},{status:401});
     }
