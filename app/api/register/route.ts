@@ -13,7 +13,7 @@ export async function POST(req:Request) {
     if (!/^[a-z0-9_]{3,30}$/.test(username)) {
       return NextResponse.json({error:"Nom invalide : utilise 3 à 30 lettres, chiffres ou _."},{status:400});
     }
-    if (!/^\\S+@\\S+\\.\\S+$/.test(email)) {
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
       return NextResponse.json({error:"Adresse e-mail invalide."},{status:400});
     }
     if (password.length < 8) {
