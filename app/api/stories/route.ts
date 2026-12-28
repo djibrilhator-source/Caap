@@ -1,0 +1,5 @@
+import {NextResponse} from "next/server";
+import {currentUserId} from "@/lib/auth";
+import {sql,ensureSchema} from "@/lib/db";
+export async function GET(){try{const id=await currentUserId();if(!id)return NextResponse.json({error:"Connexion requise."},{status:401});await ensureSchema();const stories=await sql`SELECT s.id,s.body,s.created_at,s.expires_at,u.id AS user_id,u.username FROM caap_stories s JOIN caap_users u ON u.id=s.user_id WHERE s.expires_at>NOW() ORDER BY s.created_at DESC LIMIT 100`;return NextResponse.json({stories})}catch{return NextResponse.json({error:"Stories indisponibles."},{status:503})}}
+export async function POST(req:Request){try{const id=await currentUserId();if(!id)return NextResponse.json({error:"Connexion requise."},{status:401});await ensureSchema();const {body}=await req.json();const v=String(body||"").trim();if(!v||v.length>500)return NextResponse.json({error:"La story doit contenir de 1 à 500 caractères."},{status:400});await sql`INSERT INTO caap_stories(user_id,body) VALUES(${id},${v})`;return NextResponse.json({ok:true},{status:201})}catch{return NextResponse.json({error:"Publication de la story impossible."},{status:500})}}
