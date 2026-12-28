@@ -9,9 +9,9 @@ export async function POST(req:Request) {
     const username = String(body?.username || "").trim().toLowerCase();
     const contact = String(body?.contact || body?.email || "").trim();
     const password = String(body?.password || "");
-    const isEmail = /^\\S+@\\S+\\.\\S+$/.test(contact);
-    const phone = contact.replace(/[\\s().-]/g, "");
-    const validPhone = /^(?:\\+[1-9]\\d{7,14}|0\\d{9})$/.test(phone);
+    const isEmail = /^\S+@\S+\.\S+$/.test(contact);
+    const phone = contact.replace(/[\s().-]/g, "");
+    const validPhone = /^(?:\+[1-9]\d{7,14}|0\d{9})$/.test(phone);
 
     if (!/^[a-z0-9_]{3,30}$/.test(username)) {
       return NextResponse.json({error:"Nom invalide : utilise 3 à 30 lettres, chiffres ou _."},{status:400});
@@ -27,9 +27,9 @@ export async function POST(req:Request) {
     const hash = await bcrypt.hash(password, 12);
     const emailValue = isEmail ? contact.toLowerCase() : null;
     const phoneValue = isEmail ? null : phone;
-    const rows = await sql`INSERT INTO caap_users(username,email,phone,password_hash)
-      VALUES(${username},${emailValue},${phoneValue},${hash})
-      RETURNING id,username,email,phone`;
+    const rows = await sql\`INSERT INTO caap_users(username,email,phone,password_hash)
+      VALUES(\${username},\${emailValue},\${phoneValue},\${hash})
+      RETURNING id,username,email,phone\`;
     await createSession(Number(rows[0].id));
     return NextResponse.json({user:rows[0]},{status:201});
   } catch (err) {
