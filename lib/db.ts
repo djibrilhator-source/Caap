@@ -7,9 +7,12 @@ export const sql = neon(url);
 export async function ensureSchema() {
   await sql`CREATE TABLE IF NOT EXISTS caap_users (
     id BIGSERIAL PRIMARY KEY, username VARCHAR(30) UNIQUE NOT NULL,
-    email VARCHAR(255) UNIQUE NOT NULL, password_hash TEXT NOT NULL,
+    email VARCHAR(255) UNIQUE, phone VARCHAR(20) UNIQUE, password_hash TEXT NOT NULL,
     bio TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`;
+  await sql`ALTER TABLE caap_users ALTER COLUMN email DROP NOT NULL`;
+  await sql`ALTER TABLE caap_users ADD COLUMN IF NOT EXISTS phone VARCHAR(20)`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS caap_users_phone_unique ON caap_users(phone) WHERE phone IS NOT NULL`;
   await sql`CREATE TABLE IF NOT EXISTS caap_messages (
     id BIGSERIAL PRIMARY KEY, sender_id BIGINT NOT NULL REFERENCES caap_users(id) ON DELETE CASCADE,
     receiver_id BIGINT NOT NULL REFERENCES caap_users(id) ON DELETE CASCADE,
