@@ -28,4 +28,10 @@ export async function ensureSchema() {
     body TEXT NOT NULL CHECK (char_length(body) BETWEEN 1 AND 2000),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`;
+  await sql`CREATE TABLE IF NOT EXISTS caap_stories (
+    id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES caap_users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL CHECK (char_length(body) BETWEEN 1 AND 500),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL DEFAULT NOW() + INTERVAL '24 hours'
+  )`;
 }
