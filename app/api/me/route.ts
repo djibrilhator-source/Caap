@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {currentUserId} from "@/lib/auth";import {sql,ensureSchema} from "@/lib/db";
+export async function GET(){try{const id=await currentUserId();if(!id)return NextResponse.json({user:null});await ensureSchema();const rows=await sql`SELECT id,username,email,bio FROM caap_users WHERE id=${id}`;return NextResponse.json({user:rows[0]||null})}catch{return NextResponse.json({error:"Base de données indisponible."},{status:503})}}
