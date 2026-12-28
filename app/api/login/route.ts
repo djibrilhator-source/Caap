@@ -9,12 +9,8 @@ export async function POST(req:Request) {
     const body = await req.json();
     const identifier = String(body?.identifier || body?.email || "").trim();
     const normalizedPhone = identifier.replace(/[\s().-]/g, "");
-    const rows = await sql\`SELECT id,username,email,phone,password_hash FROM caap_users
-      WHERE lower(coalesce(email,'')) = \${identifier.toLowerCase()} OR phone = \${normalizedPhone}
-      LIMIT 1\`;
-    if (!rows.length || !await bcrypt.compare(String(body?.password || ""),String(rows[0].password_hash))) {
-      return NextResponse.json({error:"Adresse Gmail/numéro ou mot de passe incorrect."},{status:401});
-    }
+    const rows = await sql`SELECT id,username,email,phone,password_hash FROM caap_users WHERE lower(coalesce(email,\x27\x27)) = ${identifier.toLowerCase()} OR phone = ${normalizedPhone} LIMIT 1`;
+    if (!rows.length || !await bcrypt.compare(String(body?.password || ""),String(rows[0].password_hash))) return NextResponse.json({error:"Adresse Gmail/numéro ou mot de passe incorrect."},{status:401});
     await createSession(Number(rows[0].id));
     return NextResponse.json({user:{id:rows[0].id,username:rows[0].username,email:rows[0].email,phone:rows[0].phone}});
   } catch (err) {
